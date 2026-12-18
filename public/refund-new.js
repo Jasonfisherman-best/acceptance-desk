@@ -1,21 +1,24 @@
-// "New program": the refund calculator as rewritten by an AI agent.
-// It is deliberately left with the 4 mistakes the desk should catch.
-// The desk never edits this file; it only runs it and compares results.
-export function newProgramRefund(order) {
-  const goodsTotal = order.items.reduce((s, it) => s + it.price * it.qty, 0);
-  const totalQty = order.items.reduce((s, it) => s + it.qty, 0);
-  let refund = 0;
-  for (const r of order.returns) {
-    const it = order.items[r.item];
-    const amount = it.price * r.qty;
-    const couponShare = order.coupon * (r.qty / totalQty); // split by quantity
-    let part = amount - couponShare;
-    if (order.days >= 31) part = 0;
-    else if (order.days >= 7) part = part * 0.9;          // fee starts on day 7
-    refund += part;
-  }
-  if (order.days <= 6) refund += order.shipping;           // shipping on any early return
-  const paid = goodsTotal - order.coupon + order.shipping;
-  refund = Math.max(0, Math.min(refund, paid));
-  return Math.floor(refund * 100) / 100;                   // cuts off instead of rounding
-}
+// The refund program an AI agent rewrote. It looks right and passes its own
+// tests, but it has four mistakes planted in it on purpose.
+import { goodsTotal, paidTotal, lineValue, runSteps } from "./steps.js";
+
+export const newSteps = {
+  // Mistake 1: the fee starts on day 7, not day 8.
+  rate: o => (o.days >= 31 ? 1 : o.days >= 7 ? 0.1 : 0),
+  // Mistake 2: the coupon is split by item count, not by price.
+  shares: o => {
+    const qty = o.items.reduce((s, it) => s + it.qty, 0);
+    return o.returns.map(r => o.coupon * (r.qty / qty));
+  },
+  // Mistake 3: shipping refunded in the first 6 days, whole order or not.
+  shipping: o => (o.days <= 6 ? o.shipping : 0),
+  total: (o, rate, shares, ship) => {
+    const goods = o.returns.reduce((s, r, i) => s + (lineValue(o, r) - shares[i]) * (1 - rate), 0);
+    return Math.max(0, Math.min(goods + ship, paidTotal(o)));
+  },
+  // Mistake 4: cuts off the fraction of a cent instead of rounding.
+  round: (o, total) => Math.floor(total * 100) / 100,
+};
+
+export const newProgramRefund = o => runSteps(o, newSteps)[4];
+export { goodsTotal };

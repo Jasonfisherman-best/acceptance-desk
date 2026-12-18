@@ -57,4 +57,8 @@ export const EXAMPLES = [
   { rule: "R5", id: "EX-502", note: "Half a cent rounds up",
     items: [{ name: "Pen", price: 0.15, qty: 1 }, { name: "Box", price: 9.85, qty: 1 }],
     coupon: 0, shipping: 0, days: 10, returns: [{ item: 0, qty: 1 }], expected: 0.14 },
+  // Two rules at once: proves one order can show two separate mistakes.
+  { rule: "R2", also: "R5", id: "EX-601", note: "Coupon split and a fraction of a cent in one order",
+    items: [{ name: "Socks", price: 10.0, qty: 3 }, { name: "Book", price: 70.05, qty: 1 }],
+    coupon: 20, shipping: 0, days: 2, returns: [{ item: 1, qty: 1 }], expected: 56.05 },
 ];

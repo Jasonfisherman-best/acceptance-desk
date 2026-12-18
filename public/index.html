@@ -24,6 +24,12 @@
   th, td { text-align: left; padding: 8px; border-bottom: 1px solid #dde3ea; vertical-align: top; }
   th { font: 12px monospace; text-transform: uppercase; color: #4a5a6b; }
   tr.miss td { background: #fdf0ef; } small { color: #4a5a6b; }
+  .issues { padding-left: 22px; } .issues > li { margin: 10px 0; }
+  summary { cursor: pointer; } .facts { display: block; color: #4a5a6b; font-size: 14px; }
+  .under { color: #b3261e; font-weight: 700; }
+  .case { margin: 14px 0 18px; padding-left: 12px; border-left: 3px solid #cfd8e3; }
+  .case p { margin: 6px 0; } table.steps { margin-top: 6px; }
+  tr.knock td { background: #f6f3e8; }
   footer { margin-top: 36px; font: 13px monospace; color: #4a5a6b; }
 </style>
 </head>
@@ -37,7 +43,7 @@
   <ol id="rules"></ol>
 
   <h2>Check the new program</h2>
-  <p>Runs the new refund program on example orders whose correct refunds the rules owner wrote down, then shows which rules it breaks.</p>
+  <p>Runs the new refund program on example orders whose correct refunds the rules owner wrote down, then shows which rules it breaks. Every failing order is checked step by step: each step gets the correct inputs and runs alone, so a step that is wrong on its own is told apart from one that is only off because an earlier step was wrong.</p>
   <button id="run">Run acceptance check</button>
   <div id="result"></div>
 
