@@ -1,182 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Delivery Acceptance Desk</title>
-  <meta name="description" content="A desk where work delivered by AI agents is checked and signed off before it ships. Coming soon.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --paper: #f1f4f7;
-      --slip: #fafbfc;
-      --rule: #bfcbd8;
-      --ink: #14202e;
-      --muted: #5f6d7c;
-      --stamp: #b4291f;
-      --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
-      --mono: "IBM Plex Mono", ui-monospace, Consolas, "Courier New", monospace;
-    }
-
-    * { box-sizing: border-box; }
-
-    html, body { margin: 0; min-height: 100%; }
-
-    body {
-      font-family: var(--mono);
-      font-size: 15px;
-      line-height: 1.5;
-      color: var(--ink);
-      background-color: var(--paper);
-      /* ruled form paper */
-      background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0,
-        transparent 31px,
-        rgba(191, 203, 216, 0.55) 31px,
-        rgba(191, 203, 216, 0.55) 32px
-      );
-      display: grid;
-      place-items: center;
-      padding: 32px 16px;
-    }
-
-    .slip {
-      width: 100%;
-      max-width: 640px;
-      background: var(--slip);
-      border: 1px solid var(--rule);
-      box-shadow: 0 1px 0 var(--rule), 0 18px 40px -24px rgba(20, 32, 46, 0.35);
-      padding: 28px 32px 32px;
-    }
-
-    .slip__meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding-bottom: 14px;
-      border-bottom: 2px solid var(--ink);
-    }
-
-    h1 {
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: clamp(44px, 9vw, 72px);
-      line-height: 0.95;
-      letter-spacing: -0.01em;
-      text-transform: uppercase;
-      margin: 22px 0 26px;
-    }
-
-    .fields { margin: 0; }
-
-    .fields > div {
-      display: grid;
-      grid-template-columns: 9.5em 1fr;
-      gap: 12px;
-      align-items: baseline;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--rule);
-    }
-
-    .fields dt {
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .fields dd {
-      margin: 0;
-      font-weight: 500;
-    }
-
-    .fields .status {
-      min-height: 72px;
-      align-items: center;
-    }
-
-    .stamp {
-      display: inline-block;
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: 30px;
-      line-height: 1;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--stamp);
-      border: 3px double var(--stamp);
-      border-radius: 4px;
-      padding: 8px 14px 7px;
-      transform: rotate(-7deg);
-      mix-blend-mode: multiply;
-      opacity: 0.92;
-      animation: press 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 480ms both;
-    }
-
-    @keyframes press {
-      from { transform: rotate(-7deg) scale(1.7); opacity: 0; }
-      to   { transform: rotate(-7deg) scale(1);   opacity: 0.92; }
-    }
-
-    .note {
-      margin: 24px 0 0;
-      max-width: 44ch;
-    }
-
-    .slip__foot {
-      margin-top: 26px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    a { color: inherit; }
-    a:focus-visible { outline: 2px solid var(--stamp); outline-offset: 3px; }
-
-    @media (max-width: 480px) {
-      .slip { padding: 22px 20px 24px; }
-      .fields > div { grid-template-columns: 1fr; gap: 4px; }
-      .stamp { font-size: 26px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .stamp { animation: none; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Delivery Acceptance Desk</title>
+<style>
+  body { margin: 0; background: #f1f4f7; color: #14202e; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 880px; margin: 40px auto; background: #fbfcfd; border: 1px solid #cfd8e3; padding: 40px 48px; }
+  .eyebrow { display: flex; justify-content: space-between; font: 13px monospace; letter-spacing: .12em;
+             text-transform: uppercase; color: #4a5a6b; border-bottom: 3px solid #14202e; padding-bottom: 14px; }
+  h1 { font-size: 44px; line-height: 1.05; margin: 24px 0 8px; text-transform: uppercase; }
+  .lead { color: #4a5a6b; margin: 0 0 28px; }
+  h2 { font: 13px monospace; letter-spacing: .12em; text-transform: uppercase; color: #4a5a6b; margin-top: 32px; }
+  ol { padding-left: 20px; } li { margin: 6px 0; }
+  button { font: 600 16px system-ui; background: #14202e; color: #fff; border: 0; padding: 12px 22px; cursor: pointer; }
+  button:hover { background: #2c3e52; }
+  .verdict { font-size: 22px; font-weight: 700; margin: 28px 0 8px; }
+  .verdict.bad { color: #b3261e; } .verdict.ok { color: #1e7b3a; }
+  .rule { margin: 20px 0; } .rule h3 { font-size: 17px; margin: 0 0 8px; }
+  .tag { font: 12px monospace; padding: 2px 6px; border: 2px solid; margin-right: 6px; }
+  .rule.ok .tag { color: #1e7b3a; } .rule.bad .tag { color: #b3261e; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #dde3ea; vertical-align: top; }
+  th { font: 12px monospace; text-transform: uppercase; color: #4a5a6b; }
+  tr.miss td { background: #fdf0ef; } small { color: #4a5a6b; }
+  footer { margin-top: 36px; font: 13px monospace; color: #4a5a6b; }
+</style>
 </head>
 <body>
-  <main class="slip">
-    <div class="slip__meta">
-      <span>Acceptance slip</span>
-      <span>AWS Amplify Your Ideas</span>
-    </div>
+<main>
+  <div class="eyebrow"><span>Acceptance slip</span><span>AWS Amplify Your Ideas</span></div>
+  <h1>AI Delivery Acceptance Desk</h1>
+  <p class="lead">An AI agent rewrote the store's refund program. Before it goes live, check it against the refund rules. No code reading needed.</p>
 
-    <h1>AI Delivery<br>Acceptance Desk</h1>
+  <h2>Refund rules</h2>
+  <ol id="rules"></ol>
 
-    <dl class="fields">
-      <div>
-        <dt>Deliverable</dt>
-        <dd>Work produced by AI agents</dd>
-      </div>
-      <div>
-        <dt>Reviewed by</dt>
-        <dd>You</dd>
-      </div>
-      <div class="status">
-        <dt>Status</dt>
-        <dd><span class="stamp">Coming soon</span></dd>
-      </div>
-    </dl>
+  <h2>Check the new program</h2>
+  <p>Runs the new refund program on example orders whose correct refunds the rules owner wrote down, then shows which rules it breaks.</p>
+  <button id="run">Run acceptance check</button>
+  <div id="result"></div>
 
-    <p class="note">A desk where work delivered by AI agents gets checked and signed off before it ships. Opening soon.</p>
-
-    <p class="slip__foot">Built for the AWS &ldquo;Amplify Your Ideas&rdquo; competition. Hosted on AWS Amplify.</p>
-  </main>
+  <footer>Built for the AWS "Amplify Your Ideas" competition. Hosted on AWS Amplify.</footer>
+</main>
+<script type="module" src="app.js"></script>
 </body>
 </html>
