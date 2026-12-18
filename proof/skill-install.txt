@@ -1,0 +1,10 @@
+# Command run in PowerShell on 2026-12-18 (Windows 11), folder C:\dev\acceptance-desk
+# Note: the aws-amplify skill had already been installed a minute earlier by
+# "aws configure agent-toolkit --yes" (it is one of the 28 default AWS skills),
+# so add-skill reports it as already installed (v3).
+
+PS C:\dev\acceptance-desk> aws agent-toolkit add-skill --skill-name aws-amplify
+  aws-amplify is already installed (v3) at C:\Users\<user>\.agents\skills\aws-amplify. Run "aws agent-toolkit update-skill --skill-name aws-amplify" to update, or remove it first to reinstall.
+  aws-amplify is already installed (v3) at C:\Users\<user>\.claude\skills\aws-amplify. Run "aws agent-toolkit update-skill --skill-name aws-amplify" to update, or remove it first to reinstall.
+  aws-amplify is already installed (v3) at C:\Users\<user>\.cursor\skills\aws-amplify. Run "aws agent-toolkit update-skill --skill-name aws-amplify" to update, or remove it first to reinstall.
+PS C:\dev\acceptance-desk>

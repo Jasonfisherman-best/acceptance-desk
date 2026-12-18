@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Amplify Gen 3 build output and local state (never commit these)
+/.amplify/
+amplify.local.json
+.secrets/
+
+# Environment files and credentials
+.env
+.env.*
+*.pem
+*.key
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

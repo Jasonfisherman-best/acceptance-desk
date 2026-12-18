@@ -1,0 +1,7 @@
+{
+  "name": "acceptance-desk",
+  "env": {
+    "production": {},
+    "preview": {}
+  }
+}
