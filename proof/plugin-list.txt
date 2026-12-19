@@ -1,0 +1,26 @@
+# Proof: AWS Amplify skill installed in Claude Code via the AWS Agent Toolkit plugin marketplace
+# Date: 2026-12-19, Windows 11, Claude Code 2.1.353, project C:\dev\acceptance-desk
+
+PS C:\dev\acceptance-desk> claude plugin marketplace list
+Configured marketplaces:
+  > anthropic-plugin-directory   Source: Built in (Anthropic Directory)
+  > claude-plugins-official      Source: GitHub (anthropics/claude-plugins-official)
+  > agent-plugins-for-aws        Source: GitHub (awslabs/agent-plugins)
+
+PS C:\dev\acceptance-desk> claude plugin install aws-amplify@agent-plugins-for-aws --scope project
+Installing plugin "aws-amplify@agent-plugins-for-aws"...
+Successfully installed plugin: aws-amplify@agent-plugins-for-aws (scope: project)
+
+PS C:\dev\acceptance-desk> claude plugin list
+Installed plugins:
+
+  > aws-amplify@agent-plugins-for-aws
+    Version: 2.0.1
+    Scope: project
+    Status: enabled
+
+# The project-scope install wrote .claude/settings.json in this repository:
+# { "enabledPlugins": { "aws-amplify@agent-plugins-for-aws": true } }
+#
+# Earlier proof (2026-12-18): the same skill installed through the AWS CLI,
+# see proof/skill-install.txt.
