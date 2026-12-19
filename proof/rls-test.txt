@@ -1,0 +1,22 @@
+Two-user isolation test against the preview backend (2026-12-19 18:57 UTC+08:00)
+Run through the Data API with curl. Publishable key, passwords and JWTs never printed.
+Test users rls-test-a@example.com and rls-test-b@example.com were created for this test and deleted afterwards.
+
+ 1. sign up A, sign up B, sign in A, sign in B                         -> HTTP 200 each; JWTs obtained from GET /auth/token
+ 2. A inserts a rule set {"name":"Test A rules"}                        -> HTTP 201, row id 1, owner_id = A's user id,
+                                                                           defaults filled: 7 / 30 / 0.1000 / true / half-up
+ 3. A reads rule_sets                                                   -> HTTP 200, 1 row
+ 4. B reads rule_sets                                                   -> HTTP 200, []   (A's row is invisible to B)
+ 5. B PATCHes A's row (rename to "hacked")                              -> HTTP 200, []   (0 rows touched)
+ 6. B inserts a report with rule_set_id = A's rule set                  -> HTTP 409 WRITE_CONFLICT (insert policy refuses it)
+ 7. B inserts a report with no rule set                                 -> HTTP 201, row id 2, owner_id = B's user id
+ 8. A reads reports                                                     -> HTTP 200, []   (B's report is invisible to A)
+ 9. A re-reads its rule set                                             -> name still "Test A rules"
+10. anonymous read of rule_sets (publishable key only)                  -> HTTP 401 (code 42501, no grant to anon)
+11. A deletes its rule set, B deletes its report                        -> HTTP 200, each gets its own deleted row back
+12. aws amplifygen3 backend user delete --env preview --email ... --yes -> both users deleted
+13. aws amplifygen3 backend user list --env preview --email rls-test    -> Total 0
+
+Reading: grants let signed-in users reach both tables, row level security limits every read, update,
+delete and insert to rows whose owner_id is the caller's own id, and a report cannot point at another
+manager's rule set. Nothing from this test remains in the database.

@@ -1,0 +1,37 @@
+Deploying to App "acceptance-desk"
+¡ú App "acceptance-desk" has no backend; creating it from amplify.jsonc...
+¡ú Uploading files
+OK Files uploaded in 2.7s
+
+DeploymentID ddgo2q3l5e created in Environment preview!
+  Visit:    https://preview-ub7h--acceptance-desk.amplify.app
+  Monitor:  https://us-east-2.console.aws.amazon.com/amplifygen3/apps/acceptance-desk/deployments/preview/ddgo2q3l5e
+  ¡ú Queued...
+  ¡ú In progress...
+  OK Migrations applied in 24s (1 applied)
+  OK Built in 0.5s
+  OK Deployed in 1.0s
+  OK Deployment succeeded! (28s)
+OK Backend READY on branch source-upload: 1 migration applied (20261219095128_create_rule_sets_and_reports); /health answers 200 after 1s
+OK https://preview-ub7h--acceptance-desk.amplify.app answers 200 after 3s
+Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+  Why: The lint runs psql in the local backend image, and this machine has no verified one. Set AWS_AMPLIFY_LINT_PULL=1 to let a deploy pull it, or set AWS_AMPLIFY_PSQL_BIN to a psql 16+ on this machine.
+  Run it: aws amplifygen3 db lint --env preview
+The change reaches all visitors in about 5 to 10 seconds.
+
+=== Verification after deploy (2026-12-19 18:30 UTC+08:00), publishable key never printed ===
+$ aws amplifygen3 migration list --env preview
+  20261219095128_create_rule_sets_and_reports  applied  2026-12-19 18:28 UTC+08:00  ddgo2q3l5e
+$ aws amplifygen3 env get --env preview  (AppliedBackendConfig.Auth)
+  {"appName":"AI Delivery Acceptance Desk","emailAndPassword":{"enabled":true},"trustedOrigins":["http://localhost:3000"]}
+$ aws amplifygen3 backend info -e preview
+  BackendUrl: https://source-upload-5754cd--acceptance-desk.backend.amplify.app  (source: DEPLOYMENT)
+$ curl <BackendUrl>/health                              -> HTTP 200
+$ curl -H "apikey: <publishable key>" <BackendUrl>/rest/rule_sets     -> HTTP 401 {"code":"42501","message":"permission denied for table rule_sets"}
+$ curl -H "apikey: <publishable key>" <BackendUrl>/rest/reports       -> HTTP 401 {"code":"42501","message":"permission denied for table reports"}
+$ curl -H "apikey: <publishable key>" <BackendUrl>/rest/no_such_table -> HTTP 404 {"code":"PGRST205", ...}
+  Reading: both tables exist (a missing table answers PGRST205) and an anonymous caller is refused,
+  because the migration grants them to signed-in users only. Row level security then limits each
+  signed-in user to rows whose owner_id is their own id.
+$ curl https://preview-ub7h--acceptance-desk.amplify.app | grep title -> <title>AI Delivery Acceptance Desk</title>
+Not yet run: aws amplifygen3 db lint --env preview (needs Docker running or a local psql 16+).

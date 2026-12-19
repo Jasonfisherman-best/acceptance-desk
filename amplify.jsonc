@@ -1,7 +1,33 @@
 {
   "name": "acceptance-desk",
   "env": {
-    "production": {},
+    "production": {
+      // Production gets its own auth block without the localhost origin.
+      // An auth block replaces the defaults whole, so emailAndPassword stays in it.
+      "backend": {
+        "auth": {
+          "appName": "AI Delivery Acceptance Desk",
+          "emailAndPassword": { "enabled": true }
+        }
+      }
+    },
     "preview": {}
+  },
+  // Plain HTML site: nothing to install or build, public/ is published as is.
+  "deploy": {
+    "install": "true",
+    "build": "true",
+    "output_directory": "public"
+  },
+  "backend": {
+    "auth": {
+      // Shown to users in sign-in pages and auth emails.
+      "appName": "AI Delivery Acceptance Desk",
+      // Email + password sign-in. Verification is off (default) so a judge can sign up and try it at once.
+      "emailAndPassword": { "enabled": true },
+      // The deployed site's own URL is trusted automatically. This is only for
+      // `npx serve public` on this machine when testing the page against the preview backend.
+      "trustedOrigins": ["http://localhost:3000"]
+    }
   }
 }

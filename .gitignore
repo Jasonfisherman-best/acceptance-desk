@@ -17,3 +17,6 @@ amplify.local.json
 Thumbs.db
 .vscode/
 .idea/
+
+# Private planning docs (never in the public repo)
+docs/private/
