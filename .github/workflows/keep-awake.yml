@@ -1,0 +1,26 @@
+# Keeps the preview backend awake. On the Basic (free) plan, Amplify Gen 3 pauses a
+# backend once none of its branches has been used for 7 days; a paused backend keeps
+# its data but refuses sign-in until someone runs `aws amplifygen3 backend resume`.
+# Once a day this job reaches the database the way a visitor's browser would
+# (see scripts/keep-awake.mjs). A failed run emails the repository owner.
+name: Keep the backend awake
+
+on:
+  schedule:
+    - cron: "17 3 * * *"   # 03:17 UTC every day, 11:17 Beijing time
+  workflow_dispatch:        # "Run workflow" button in the Actions tab
+  push:                     # a change to the job tests itself once
+    paths:
+      - ".github/workflows/keep-awake.yml"
+      - "scripts/keep-awake.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/keep-awake.mjs

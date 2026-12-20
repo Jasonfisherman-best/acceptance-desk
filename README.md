@@ -29,6 +29,7 @@ Live preview: https://preview-ub7h--acceptance-desk.amplify.app
 | `public/backend.js` | Sign-in and data access through the Amplify backend client SDK. |
 | `scripts/write-config.mjs` | Build step: writes `public/config.js` (backend address and publishable key). Not committed. |
 | `scripts/serve.mjs` | Dependency-free static server for local runs. |
+| `scripts/keep-awake.mjs`, `.github/workflows/keep-awake.yml` | Daily job that reaches the backend so the free plan does not pause it. |
 | `migrations/*.sql` | Database schema as numbered SQL migrations: tables, grants, row level security. |
 | `amplify.jsonc` | Amplify Gen 3 app configuration: deploy block and sign-in settings. |
 | `proof/` | Command outputs kept as competition proof (skill install, plugin install, backend deploy, tests). |
@@ -101,6 +102,17 @@ and saved data differ between the two.
 
 Production (`release` branch, or `aws amplifygen3 app edit --git-branch main`)
 gets its own empty database and its own users.
+
+## Keeping the backend awake
+
+On the Basic (free) plan a backend is paused after 7 days without use; it keeps
+its data but refuses sign-in until `aws amplifygen3 backend resume`. A GitHub
+Actions job (`.github/workflows/keep-awake.yml`) runs `scripts/keep-awake.mjs`
+once a day: it reads the live page's `config.js`, calls the backend's `/health`
+and makes one anonymous read that the database must refuse with `42501`. It
+needs no secrets. A failed run emails the repository owner. GitHub disables
+scheduled workflows after 60 days without repository activity, so a long pause
+in development needs a push or a manual run.
 
 To remove the app, its environments and the backend with all of its data:
 
