@@ -62,3 +62,25 @@ export const EXAMPLES = [
     items: [{ name: "Socks", price: 10.0, qty: 3 }, { name: "Book", price: 70.05, qty: 1 }],
     coupon: 20, shipping: 0, days: 2, returns: [{ item: 1, qty: 1 }], expected: 56.05 },
 ];
+
+// The rule texts for a rule set, written the way the owner says them.
+// With the default rule set these are exactly the texts in RULES above.
+export function ruleTexts(rs) {
+  const pct = Math.round(rs.fee_rate * 1000) / 10;
+  const feeDays = rs.last_refund_day > rs.full_refund_days
+    ? ` Day ${rs.full_refund_days + 1} to ${rs.last_refund_day}: ${pct}% fee on the goods.` : "";
+  const rounding = {
+    "half-up": "Round to the cent, half up (0.005 becomes 0.01).",
+    "half-even": "Round to the cent, half to even (0.005 becomes 0.00, 0.015 becomes 0.02).",
+    "down": "Round down to the cent (0.009 becomes 0.00).",
+  };
+  return {
+    R1: `Day 0 to ${rs.full_refund_days} after delivery: full refund.${feeDays} Day ${rs.last_refund_day + 1} or later: no refund.`,
+    R2: RULES[1].text,
+    R3: rs.shipping_whole_order_only
+      ? `Shipping is refunded only when the whole order is returned within ${rs.last_refund_day} days. No fee is taken from shipping.`
+      : `Shipping is refunded on any return within ${rs.last_refund_day} days, whole order or not. No fee is taken from shipping.`,
+    R4: RULES[3].text,
+    R5: rounding[rs.rounding],
+  };
+}

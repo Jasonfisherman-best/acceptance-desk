@@ -20,3 +20,6 @@ Thumbs.db
 
 # Private planning docs (never in the public repo)
 docs/private/
+
+# Written at build time by scripts/write-config.mjs (holds the backend address and publishable key)
+public/config.js

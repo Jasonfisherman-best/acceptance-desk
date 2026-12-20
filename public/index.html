@@ -15,6 +15,21 @@
   ol { padding-left: 20px; } li { margin: 6px 0; }
   button { font: 600 16px system-ui; background: #14202e; color: #fff; border: 0; padding: 12px 22px; cursor: pointer; }
   button:hover { background: #2c3e52; }
+  button.quiet { background: #fbfcfd; color: #14202e; border: 2px solid #14202e; padding: 10px 18px; }
+  button.quiet:hover { background: #e9eef3; }
+  button:disabled { background: #cfd8e3; color: #4a5a6b; cursor: default; border-color: #cfd8e3; }
+  input, select { font: 16px system-ui; color: #14202e; background: #fff; border: 1px solid #aab6c3; padding: 8px 10px; width: 100%; box-sizing: border-box; }
+  input[type="checkbox"] { width: auto; margin-right: 8px; }
+  label { display: block; font: 12px monospace; text-transform: uppercase; color: #4a5a6b; margin-bottom: 4px; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 14px 0; }
+  .fields .check { display: flex; align-items: center; font: 16px system-ui; text-transform: none; margin-top: 22px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+  .row > * { flex: 0 0 auto; } .row input { flex: 1 1 200px; } .row select { flex: 1 1 200px; }
+  .msg { font-size: 14px; color: #4a5a6b; min-height: 1.4em; margin: 4px 0; } .msg.bad, .bad { color: #b3261e; }
+  .account { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between;
+             padding: 14px 0; border-bottom: 1px solid #dde3ea; font-size: 15px; }
+  .account form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
+  .account input { width: 190px; }
   .verdict { font-size: 22px; font-weight: 700; margin: 28px 0 8px; }
   .verdict.bad { color: #b3261e; } .verdict.ok { color: #1e7b3a; }
   .rule { margin: 20px 0; } .rule h3 { font-size: 17px; margin: 0 0 8px; }
@@ -31,6 +46,7 @@
   .case p { margin: 6px 0; } table.steps { margin-top: 6px; }
   tr.knock td { background: #f6f3e8; }
   footer { margin-top: 36px; font: 13px monospace; color: #4a5a6b; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -39,16 +55,56 @@
   <h1>AI Delivery Acceptance Desk</h1>
   <p class="lead">An AI agent rewrote the store's refund program. Before it goes live, check it against the refund rules. No code reading needed.</p>
 
+  <div class="account">
+    <form id="signin-form" autocomplete="on">
+      <input id="email" type="email" placeholder="manager@store.com" autocomplete="username" required>
+      <input id="password" type="password" placeholder="password (8+ characters)" minlength="8" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+      <button type="button" id="signup" class="quiet">Create account</button>
+    </form>
+    <div id="whoami" hidden>Signed in as <b id="whoami-email"></b> <button id="signout" class="quiet" type="button">Sign out</button></div>
+    <span id="account-msg" class="msg"></span>
+  </div>
+
   <h2>Refund rules</h2>
+  <p>The numbers below are the rules as the owner wrote them. Change them to check the program against your own rules.
+    <span id="signed-out">Sign in to keep rule sets and reports.</span>
+    <span id="signed-in" hidden>Saved rule sets and reports are yours only.</span></p>
+  <div class="row">
+    <label for="rs-saved" style="margin:0">Rule set</label>
+    <select id="rs-saved"><option value="">Owner's defaults</option></select>
+    <button id="rs-reset" class="quiet" type="button">Start from the defaults</button>
+  </div>
+  <div class="fields">
+    <div><label for="rs-name">Name</label><input id="rs-name" type="text" maxlength="80"></div>
+    <div><label for="rs-full">Full refund through day</label><input id="rs-full" type="number" min="0" max="365" step="1"></div>
+    <div><label for="rs-last">Last refundable day</label><input id="rs-last" type="number" min="0" max="365" step="1"></div>
+    <div><label for="rs-fee">Fee on goods between, %</label><input id="rs-fee" type="number" min="0" max="100" step="0.5"></div>
+    <div><label for="rs-round">Rounding</label>
+      <select id="rs-round"><option value="half-up">Half up</option><option value="half-even">Half to even</option><option value="down">Down</option></select></div>
+    <div><label class="check"><input id="rs-ship" type="checkbox">Shipping back only with the whole order</label></div>
+  </div>
+  <div class="row">
+    <button id="rs-save" type="button">Save rule set</button>
+    <span id="rs-state" class="msg"></span>
+    <span id="ruleset-msg" class="msg"></span>
+  </div>
   <ol id="rules"></ol>
 
   <h2>Check the new program</h2>
-  <p>Runs the new refund program on example orders whose correct refunds the rules owner wrote down, then shows which rules it breaks. Every failing order is checked step by step: each step gets the correct inputs and runs alone, so a step that is wrong on its own is told apart from one that is only off because an earlier step was wrong.</p>
+  <p>Runs the new refund program on the example orders, works out what each refund should be from the rules above, and shows which rules it breaks. Every failing order is checked step by step: each step gets the correct inputs and runs alone, so a step that is wrong on its own is told apart from one that is only off because an earlier step was wrong.</p>
   <button id="run">Run acceptance check</button>
   <div id="result"></div>
+  <div id="report-actions" class="row" hidden>
+    <button id="save-report" type="button">Save this report</button>
+    <span id="report-msg" class="msg"></span>
+  </div>
+
+  <h2>Saved reports</h2>
+  <div id="history"><p><small>Sign in to see your saved reports.</small></p></div>
 
   <footer>Built for the AWS "Amplify Your Ideas" competition. Hosted on AWS Amplify.</footer>
 </main>
-<script type="module" src="app.js"></script>
+<script type="module" src="desk.js"></script>
 </body>
 </html>

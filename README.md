@@ -6,6 +6,11 @@ refund calculator against five refund rules (return window and fee, coupon
 split, shipping, never-more-than-paid, rounding) on example orders, breaks each
 refund into five steps, and lists what is wrong sorted by the money at stake.
 
+The owner can change the rule parameters (full-refund days, last refundable
+day, fee rate, shipping rule, rounding); the check recomputes the expected
+refunds from those numbers. A signed-in manager keeps named rule sets and the
+reports of past checks.
+
 Built for the AWS **"Amplify Your Ideas"** competition and hosted on
 AWS Amplify Gen 3.
 
@@ -15,13 +20,18 @@ Live preview: https://preview-ub7h--acceptance-desk.amplify.app
 
 | Path | Purpose |
 | --- | --- |
-| `public/index.html`, `public/app.js` | The page and the check runner. |
-| `public/rules.js` | The five refund rules and example orders with the owner's expected refunds. |
-| `public/steps.js` | The refund worked out in five steps, one step per rule. |
+| `public/index.html` | The page: sign-in bar, rule editor, the check, saved reports. |
+| `public/desk.js` | Wires the page to the check and to the backend. |
+| `public/app.js` | The check runner: runs the AI code against the five-step standard. |
+| `public/rules.js` | The five refund rules (text generated from the parameters) and example orders with the owner's expected refunds. |
+| `public/steps.js` | The refund worked out in five steps from a rule set, one step per rule. |
 | `public/refund-new.js` | The AI-written refund code under test. |
+| `public/backend.js` | Sign-in and data access through the Amplify backend client SDK. |
+| `scripts/write-config.mjs` | Build step: writes `public/config.js` (backend address and publishable key). Not committed. |
+| `scripts/serve.mjs` | Dependency-free static server for local runs. |
 | `migrations/*.sql` | Database schema as numbered SQL migrations: tables, grants, row level security. |
 | `amplify.jsonc` | Amplify Gen 3 app configuration: deploy block and sign-in settings. |
-| `proof/` | Command outputs kept as competition proof (skill install, plugin install, backend deploy). |
+| `proof/` | Command outputs kept as competition proof (skill install, plugin install, backend deploy, tests). |
 | `CLAUDE.md` | Rules for the AI coding agent (AWS Agent Toolkit starter rules). |
 | `LICENSE` | MIT. |
 
@@ -40,15 +50,30 @@ Each table's grant and row level security policies live in the same migration
 as the table, so "only my own rows" is enforced by the database. Anonymous
 callers are refused (`42501`).
 
-The page does not use the backend yet; connecting it is the next step.
+How the page reaches it:
+
+- Every deployment sets `AMPLIFY_BACKEND_URL` and
+  `AMPLIFY_BACKEND_PUBLISHABLE_KEY` for the build. The build command
+  (`node scripts/write-config.mjs`) writes them to `public/config.js`, which
+  is ignored by git. The key is the publishable one: it only grants the
+  anonymous role, and row level security protects the data.
+- The browser loads `@aws-amplifygen3/backend-client-js` from esm.sh and
+  signs in with the page's own form. Nothing is installed with npm.
+- Without a `config.js` (page opened from the repository, no deploy) the
+  check still works; sign-in just says it is unavailable.
 
 ## Run it locally
 
-There is nothing to build. Serve the `public/` folder with any static file
-server, for example:
+```powershell
+node scripts/serve.mjs
+```
+
+Then open http://localhost:3000. To sign in against the preview backend from
+this local page, write a `config.js` first with the values that
+`aws amplifygen3 backend info -e preview` prints:
 
 ```powershell
-npx serve public
+$env:AMPLIFY_BACKEND_URL = "<BackendUrl>"; $env:AMPLIFY_BACKEND_PUBLISHABLE_KEY = "<PublishableKey>"; node scripts/write-config.mjs
 ```
 
 Port 3000 is listed as a trusted origin for the preview backend, so a page
@@ -60,7 +85,7 @@ Prerequisites: AWS CLI v2 (latest) signed in with `aws login`, and the
 `aws-amplify` skill from the AWS Agent Toolkit if you deploy with an AI agent.
 
 ```powershell
-# deploys to the preview environment: applies pending migrations, then publishes public/
+# deploys to the preview environment: applies pending migrations, writes config.js, publishes public/
 aws amplifygen3 deploy
 ```
 

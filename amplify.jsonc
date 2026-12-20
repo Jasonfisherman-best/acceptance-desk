@@ -13,10 +13,10 @@
     },
     "preview": {}
   },
-  // Plain HTML site: nothing to install or build, public/ is published as is.
+  // Plain HTML site: nothing to install. The build only writes public/config.js, then public/ is published as is.
   "deploy": {
     "install": "true",
-    "build": "true",
+    "build": "node scripts/write-config.mjs",
     "output_directory": "public"
   },
   "backend": {

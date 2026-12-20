@@ -1,5 +1,5 @@
-import { RULES, EXAMPLES } from "./rules.js";
-import { STEPS, standardSteps, runSteps } from "./steps.js";
+import { RULES, EXAMPLES, ruleTexts } from "./rules.js";
+import { STEPS, DEFAULT_RULE_SET, makeStandardSteps, runSteps } from "./steps.js";
 import { newSteps } from "./refund-new.js";
 
 const KEYS = ["rate", "shares", "shipping", "total", "round"];
@@ -10,28 +10,34 @@ const same = (a, b) => Array.isArray(a)
   ? a.every((v, i) => Math.abs(v - b[i]) < 1e-9)
   : Math.abs(a - b) < 1e-9;
 
-// Check one order step by step.
+// Check one order step by step against the standard steps of a rule set.
 // "alone": the new step gets the correct inputs, so a mismatch is that step's own mistake.
 // "whole": the new program runs end to end, so a mismatch may come from an earlier step.
-export function checkOrder(o) {
-  const should = runSteps(o, standardSteps);
+export function checkOrder(o, std = makeStandardSteps(DEFAULT_RULE_SET)) {
+  const should = runSteps(o, std);
   const whole = runSteps(o, newSteps);
   const steps = STEPS.map((st, k) => {
-    const mixed = runSteps(o, { ...standardSteps, [KEYS[k]]: newSteps[KEYS[k]] });
+    const mixed = runSteps(o, { ...std, [KEYS[k]]: newSteps[KEYS[k]] });
     const own = k === 4 ? cents(mixed[k]) !== cents(should[k]) : !same(mixed[k], should[k]);
     const follows = !own && (k === 4 ? cents(whole[k]) !== cents(should[k]) : !same(whole[k], should[k]));
     return { ...st, should: should[k], got: whole[k], alone: mixed[k], own, follows,
              impact: own ? (cents(mixed[4]) - cents(should[4])) / 100 : 0 };
   });
   const refund = whole[4];
-  return { ...o, refund, diff: (cents(refund) - cents(o.expected)) / 100, steps };
+  return { ...o, refund, should: should[4], diff: (cents(refund) - cents(should[4])) / 100, steps };
 }
 
-export function runAcceptance() {
-  const orders = EXAMPLES.map(checkOrder);
+// True when a rule set has the owner's numbers (the name may differ).
+export const isDefaultRuleSet = rs =>
+  Object.keys(DEFAULT_RULE_SET).every(k => k === "name" || rs[k] === DEFAULT_RULE_SET[k]);
+
+export function runAcceptance(ruleSet = DEFAULT_RULE_SET) {
+  const std = makeStandardSteps(ruleSet);
+  const texts = ruleTexts(ruleSet);
+  const orders = EXAMPLES.map(o => checkOrder(o, std));
   const rules = RULES.map(rule => {
     const checks = orders.filter(e => e.rule === rule.id || e.also === rule.id);
-    return { ...rule, checks, pass: checks.every(c => c.diff === 0) };
+    return { ...rule, text: texts[rule.id], checks, pass: checks.every(c => c.diff === 0) };
   });
   // One issue = one rule + the step that is wrong on its own. Knock-on steps are not issues.
   const issues = STEPS.map(st => {
@@ -42,7 +48,11 @@ export function runAcceptance() {
     return { ...st, title: RULES.find(r => r.id === st.rule).title, hits, over, under,
              money: Math.round((over + under) * 100) / 100 };
   }).filter(i => i.hits.length).sort((a, b) => b.money - a.money);
-  return { orders, rules, issues };
+  // With the owner's numbers the owner also wrote each refund down (EXAMPLES.expected):
+  // the standard steps must agree with those answers, or the desk itself is wrong.
+  const ownerMismatch = isDefaultRuleSet(ruleSet)
+    ? orders.filter(o => cents(o.should) !== cents(o.expected)).map(o => o.id) : [];
+  return { orders, rules, issues, ruleSet, ownerMismatch };
 }
 
 // Step 1 is a fee rate, step 2 a list of coupon shares, step 4 is before rounding (shown to 4 places).
@@ -68,12 +78,14 @@ function stepTable(o) {
     </tbody></table>`;
 }
 
-function render({ rules, issues }) {
+export function render({ rules, issues, ruleSet, ownerMismatch }) {
   const passed = rules.filter(r => r.pass).length;
   document.getElementById("result").innerHTML = `
     <p class="verdict ${passed === rules.length ? "ok" : "bad"}">
       ${passed} of ${rules.length} rules pass.
       ${passed === rules.length ? "Ready for the next check." : "Not ready to go live."}</p>
+    <p><small>Checked against "${ruleSet.name}"${isDefaultRuleSet(ruleSet) ? ", the owner's own numbers" : ", with edited numbers"}.</small></p>
+    ${ownerMismatch.length ? `<p class="verdict bad">The desk's own standard disagrees with the owner's written answers for ${ownerMismatch.join(", ")}. Do not trust this run.</p>` : ""}
 
     <h2>Issues to fix, biggest money first</h2>
     <p><small>Money counts every wrong cent, whether the customer got too much or too little.
@@ -95,14 +107,8 @@ function render({ rules, issues }) {
         <table><thead><tr><th>Order</th><th>Should refund</th><th>New program</th><th>Difference</th></tr></thead><tbody>
         ${r.checks.map(c => `<tr class="${c.diff === 0 ? "" : "miss"}">
           <td><b>${c.id}</b><br><small>${c.note}. ${describe(c)}</small></td>
-          <td>${money(c.expected)}</td><td>${money(c.refund)}</td>
+          <td>${money(c.should)}</td><td>${money(c.refund)}</td>
           <td>${c.diff === 0 ? "matches" : signed(c.diff)}</td></tr>`).join("")}
         </tbody></table>
       </section>`).join("")}`;
-}
-
-if (globalThis.document) {
-  document.getElementById("rules").innerHTML = RULES
-    .map(r => `<li><b>${r.id} ${r.title}.</b> ${r.text}</li>`).join("");
-  document.getElementById("run").addEventListener("click", () => render(runAcceptance()));
 }
