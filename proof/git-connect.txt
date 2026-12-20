@@ -1,0 +1,26 @@
+GitHub connection for automatic deploys (2026-12-20 11:43 UTC+08:00)
+Step 1.4: the Amplify app deploys from the public repository instead of from local uploads.
+
+Repository: https://github.com/Jasonfisherman-best/acceptance-desk (public, created 2026-12-20; six commits pushed).
+GitHub App "AWS Amplify Gen 3" installed on the repository owner through the console link the CLI printed.
+
+$ aws amplifygen3 app edit --git https://github.com/Jasonfisherman-best/acceptance-desk --git-branch release
+OK App updated:
+  - git: https://github.com/Jasonfisherman-best/acceptance-desk
+  - branch: release
+OK Environment branches updated:
+  - production: release
+  - preview: every branch except release
+
+$ aws amplifygen3 env get --env preview   (excerpt)
+  Git branches:      *, !release
+  Deploy on push:    Enabled
+  Deploy on PR:      Enabled
+  Deploy on fork PR: Disabled      (an app with a backend never builds fork PRs)
+
+Why the production branch is "release": no such branch exists yet, so the production environment stays
+empty and no second backend is created (the Basic plan allows two). Every push to main deploys the preview
+environment, which already has the backend. Going live later is one command, app edit --git-branch main,
+or a push to a release branch, and either one creates the production backend with its own empty database.
+
+First automatic deployment: see below.
