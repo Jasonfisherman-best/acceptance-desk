@@ -1,0 +1,19 @@
+# Runs the desk's own tests (tests/*.test.mjs, Node's built-in runner, no packages)
+# on every push and pull request.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node --test tests/desk.test.mjs

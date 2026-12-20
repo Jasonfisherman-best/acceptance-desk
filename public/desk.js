@@ -1,6 +1,7 @@
 // The desk page: sign-in, the rule editor, the check, and saved reports.
 // The check logic lives in app.js; this file only wires the page to it and to the backend.
 import { runAcceptance, render } from "./app.js";
+import { renderSelfCheck } from "./selfcheck.js";
 import { RULES, ruleTexts } from "./rules.js";
 import { DEFAULT_RULE_SET } from "./steps.js";
 import * as api from "./backend.js";
@@ -191,4 +192,5 @@ $("signout").addEventListener("click", async () => {
 
 // ---- start ----
 fillEditor(DEFAULT_RULE_SET);
+renderSelfCheck($("selfcheck"));
 refreshUser();

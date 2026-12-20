@@ -26,6 +26,8 @@ Live preview: https://preview-ub7h--acceptance-desk.amplify.app
 | `public/rules.js` | The five refund rules (text generated from the parameters) and example orders with the owner's expected refunds. |
 | `public/steps.js` | The refund worked out in five steps from a rule set, one step per rule. |
 | `public/refund-new.js` | The AI-written refund code under test. |
+| `public/refund-fixed.js`, `public/selfcheck.js` | The desk's self-check: the fixed program (must pass) and six copies with one mistake each (must be caught). |
+| `tests/desk.test.mjs`, `.github/workflows/test.yml` | The desk's own tests, run with Node's built-in runner on every push. |
 | `public/backend.js` | Sign-in and data access through the Amplify backend client SDK. |
 | `scripts/write-config.mjs` | Build step: writes `public/config.js` (backend address and publishable key). Not committed. |
 | `scripts/serve.mjs` | Dependency-free static server for local runs. |
@@ -62,6 +64,26 @@ How the page reaches it:
   signs in with the page's own form. Nothing is installed with npm.
 - Without a `config.js` (page opened from the repository, no deploy) the
   check still works; sign-in just says it is unavailable.
+
+## Does the desk itself work?
+
+A checker is only worth trusting if it is tested too, so the page ends with a
+self-check that runs the desk on known programs with the owner's own numbers:
+
+- the AI's program with its four mistakes corrected (`public/refund-fixed.js`)
+  must pass all five rules with no issues: zero false alarms;
+- six copies of that fixed program with one mistake put back each
+  (`public/selfcheck.js`, M1 to M6) must each be caught and blamed on their own
+  rule only. M4, "no cap at what was paid", is the exception the page explains:
+  with the other steps right a refund never exceeds what was paid, so no
+  example can tell that mutant from the fixed program.
+
+The same assertions, plus the AI program's known four issues and money at
+stake, are automated tests:
+
+```powershell
+node --test tests/desk.test.mjs
+```
 
 ## Run it locally
 

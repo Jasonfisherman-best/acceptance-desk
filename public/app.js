@@ -11,13 +11,15 @@ const same = (a, b) => Array.isArray(a)
   : Math.abs(a - b) < 1e-9;
 
 // Check one order step by step against the standard steps of a rule set.
+// "program" is the refund program under test: the AI's by default, or any other
+// set of five steps (the self-check passes fixed and deliberately broken ones).
 // "alone": the new step gets the correct inputs, so a mismatch is that step's own mistake.
 // "whole": the new program runs end to end, so a mismatch may come from an earlier step.
-export function checkOrder(o, std = makeStandardSteps(DEFAULT_RULE_SET)) {
+export function checkOrder(o, std = makeStandardSteps(DEFAULT_RULE_SET), program = newSteps) {
   const should = runSteps(o, std);
-  const whole = runSteps(o, newSteps);
+  const whole = runSteps(o, program);
   const steps = STEPS.map((st, k) => {
-    const mixed = runSteps(o, { ...std, [KEYS[k]]: newSteps[KEYS[k]] });
+    const mixed = runSteps(o, { ...std, [KEYS[k]]: program[KEYS[k]] });
     const own = k === 4 ? cents(mixed[k]) !== cents(should[k]) : !same(mixed[k], should[k]);
     const follows = !own && (k === 4 ? cents(whole[k]) !== cents(should[k]) : !same(whole[k], should[k]));
     return { ...st, should: should[k], got: whole[k], alone: mixed[k], own, follows,
@@ -31,10 +33,10 @@ export function checkOrder(o, std = makeStandardSteps(DEFAULT_RULE_SET)) {
 export const isDefaultRuleSet = rs =>
   Object.keys(DEFAULT_RULE_SET).every(k => k === "name" || rs[k] === DEFAULT_RULE_SET[k]);
 
-export function runAcceptance(ruleSet = DEFAULT_RULE_SET) {
+export function runAcceptance(ruleSet = DEFAULT_RULE_SET, program = newSteps) {
   const std = makeStandardSteps(ruleSet);
   const texts = ruleTexts(ruleSet);
-  const orders = EXAMPLES.map(o => checkOrder(o, std));
+  const orders = EXAMPLES.map(o => checkOrder(o, std, program));
   const rules = RULES.map(rule => {
     const checks = orders.filter(e => e.rule === rule.id || e.also === rule.id);
     return { ...rule, text: texts[rule.id], checks, pass: checks.every(c => c.diff === 0) };
