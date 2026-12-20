@@ -81,17 +81,26 @@ served this way can sign in against it.
 
 ## Deploy to AWS Amplify
 
-Prerequisites: AWS CLI v2 (latest) signed in with `aws login`, and the
-`aws-amplify` skill from the AWS Agent Toolkit if you deploy with an AI agent.
+The app is connected to this GitHub repository. A push to `main` deploys the
+preview environment: Amplify clones the commit, applies pending migrations,
+runs the build command (which writes `config.js`) and publishes `public/`.
+Pull requests get their own deployment too. The production environment tracks
+a `release` branch that does not exist yet, so nothing deploys to production
+until that branch is pushed or the production branch is changed.
 
 ```powershell
-# deploys to the preview environment: applies pending migrations, writes config.js, publishes public/
-aws amplifygen3 deploy
+git push origin main
+aws amplifygen3 deployment list --env preview
 ```
 
-The first deploy created the backend. The CLI prints the `Visit:` URL when the
-deployment succeeds. Production (`aws amplifygen3 deploy -e production`) gets
-its own empty database and its own users.
+Prerequisites for the CLI: AWS CLI v2 (latest) signed in with `aws login`, and
+the `aws-amplify` skill from the AWS Agent Toolkit if you work with an AI agent.
+A manual `aws amplifygen3 deploy` still works, but it runs against a separate
+database branch (`source-upload`), not the one the git deploys use, so accounts
+and saved data differ between the two.
+
+Production (`release` branch, or `aws amplifygen3 app edit --git-branch main`)
+gets its own empty database and its own users.
 
 To remove the app, its environments and the backend with all of its data:
 

@@ -23,4 +23,28 @@ empty and no second backend is created (the Basic plan allows two). Every push t
 environment, which already has the backend. Going live later is one command, app edit --git-branch main,
 or a push to a release branch, and either one creates the production backend with its own empty database.
 
-First automatic deployment: see below.
+First automatic deployment, started by a push (no deploy command run):
+$ git push                                    -> 28105c9..8b51f68 main -> main, 11:45:55 UTC+08:00
+$ aws amplifygen3 deployment list --env preview
+DEPLOYMENT ID        ENVIRONMENT  STATUS     CREATED AT
+bm1nwh2yhe           preview      QUEUED     2026-12-20 11:46 UTC+08:00
+43mtlgq3a7 (ACTIVE)  preview      SUCCEEDED  2026-12-19 22:38 UTC+08:00   (the last CLI upload)
+$ aws amplifygen3 deployment get --id bm1nwh2yhe -e preview --watch
+  Status:   SUCCEEDED      Commit: 8b51f688b37db709463ba489326aa0655001ed9d      Branch: main
+  Migrations: SUCCEEDED, applied 20261219095128_create_rule_sets_and_reports
+  AMPLIFY_BACKEND_URL = https://main-tssp--acceptance-desk.backend.amplify.app
+Site check: /config.js now names the main backend; /health of that backend answers 200;
+a wrong-password sign-in sent with the site's Origin gets 401 (the site is a trusted origin there).
+
+What changed underneath: an environment keeps its backend data in branches, one database each. CLI uploads
+use the branch "source-upload"; a git push uses a branch named after the git branch, here "main", created
+empty by this deployment (that is why the migration was applied again). Sign-in accounts and rows do not
+move between branches. Nothing was lost: the only rows ever written to source-upload were the test users'
+and were deleted with them (backend user list on that branch: Total 0). From now on the page is deployed
+by pushing to main; a plain CLI deploy would run against the other database.
+
+$ aws amplifygen3 branch delete --name source-upload --env preview --yes   (2026-12-20 11:58 UTC+08:00)
+  Deleting branch 'source-upload' ... the branch and its data are removed shortly.
+$ aws amplifygen3 branch list -e preview
+  NAME  GIT BRANCH  CREATED AT
+  main  main        2026-12-20 11:46 UTC+08:00
