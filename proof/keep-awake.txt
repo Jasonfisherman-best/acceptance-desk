@@ -1,0 +1,38 @@
+Keep-awake job: does a daily anonymous request keep the free-plan backend from pausing?
+=======================================================================================
+
+Question. The Basic (free) plan pauses a backend after 7 days without use. The daily
+GitHub Actions job (.github/workflows/keep-awake.yml, scripts/keep-awake.mjs) only
+calls GET /health and one anonymous Data API read that the database refuses with
+Postgres code 42501. Does that count as use?
+
+Evidence. The last deployment and the last sign-in before this check were on
+2026-12-20 (commit e080809, deployment wjr8gc6sqk). From then until 2026-12-31 nothing
+touched the backend except the daily job. GitHub Actions run list, read from the
+public API on 2026-12-31 (all on commit e080809, event "schedule"):
+
+  2026-12-21 10:44 UTC  success   actions/runs/50783258975
+  2026-12-22 10:23 UTC  success   actions/runs/51033214965
+  2026-12-23 10:16 UTC  success   actions/runs/51307230004
+  2026-12-24 10:33 UTC  success   actions/runs/51566524610
+  2026-12-25 10:42 UTC  success   actions/runs/51772298613
+  2026-12-26 10:11 UTC  success   actions/runs/51932914120
+  2026-12-27 10:25 UTC  success   actions/runs/52094662351
+  2026-12-28 11:43 UTC  success   actions/runs/52287805113
+  2026-12-29 11:12 UTC  success   actions/runs/52508259951
+  2026-12-30 10:52 UTC  success   actions/runs/52734716848
+  2026-12-31 11:09 UTC  success   actions/runs/52953782270
+
+A run succeeds only if /health answers 200 and the database itself answers the
+anonymous read with 42501. A paused backend refuses requests, so a pause would
+have shown up as a failed run from about 2026-12-27 on. None failed.
+
+On 2026-12-31, 11 days after the last deployment:
+  curl https://main-tssp--acceptance-desk.backend.amplify.app/health  ->  200 in 0.54 s
+
+Conclusion. The daily job counts as use: 11 days without a deployment or a sign-in and
+the backend never paused. No real sign-in is needed in the job.
+
+Side note. The schedule is "17 3 * * *" (03:17 UTC) but the runs started between 10:11
+and 11:43 UTC. GitHub does not promise punctual scheduled runs; for a once-a-week need
+that is fine.
