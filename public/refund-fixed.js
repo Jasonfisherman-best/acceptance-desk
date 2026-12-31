@@ -19,8 +19,10 @@ export const fixedSteps = {
     const goods = o.returns.reduce((s, r, i) => s + (lineValue(o, r) - shares[i]) * (1 - rate), 0);
     return Math.max(0, Math.min(goods + ship, paidTotal(o)));
   },
-  // Fix 4: round to the cent instead of cutting the fraction off.
-  round: (o, total) => Math.round(total * 100) / 100,
+  // Fix 4: round to the cent instead of cutting the fraction off. The tiny allowance
+  // keeps an exact half cent rounding up when float noise lands it a hair below (the
+  // random-order check found this on 1 order in 500 before it was added).
+  round: (o, total) => Math.round(total * 100 + 1e-6) / 100,
 };
 
 export const fixedProgramRefund = o => runSteps(o, fixedSteps)[4];

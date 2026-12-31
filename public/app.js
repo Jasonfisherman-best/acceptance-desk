@@ -65,13 +65,13 @@ function showStep(st, v) {
   return money(v);
 }
 
-function describe(e) {
+export function describe(e) {
   const items = e.items.map(i => `${i.name} ${money(i.price)} x${i.qty}`).join(", ");
   const back = e.returns.map(r => `${e.items[r.item].name} x${r.qty}`).join(", ");
   return `${items}. Coupon ${money(e.coupon)}, shipping ${money(e.shipping)}. Returned ${back} on day ${e.days}.`;
 }
 
-function stepTable(o) {
+export function stepTable(o) {
   return `<table class="steps"><thead><tr><th>Step</th><th>Should be</th><th>New step, given correct inputs</th><th>New program, whole run</th><th>Finding</th></tr></thead><tbody>
     ${o.steps.map(s => `<tr class="${s.own ? "miss" : s.follows ? "knock" : ""}">
       <td>${s.n}. ${s.name} <small>(${s.rule})</small></td>

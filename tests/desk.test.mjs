@@ -49,3 +49,64 @@ test("an edited rule set changes the standard: with a 15% fee and rounding down,
   assert.deepEqual(r.rules.map(x => x.pass), [false, false, false, true, false]);
   assert.deepEqual(r.ownerMismatch, [], "the owner's answers are not compared against edited rules");
 });
+
+// ---- random orders (public/random-orders.js) ----
+import { runRandomCheck, randomOrder, seededRandom } from "../public/random-orders.js";
+import { MUTANTS } from "../public/selfcheck.js";
+import { newSteps } from "../public/refund-new.js";
+import { goodsTotal, standardSteps } from "../public/steps.js";
+
+const byRule = r => Object.fromEntries(r.steps.map(s => [s.rule, s.hits]));
+
+test("random orders are well formed: a coupon within the goods, returns within the order", () => {
+  const rnd = seededRandom(3);
+  for (let i = 0; i < 2000; i++) {
+    const o = randomOrder(rnd, DEFAULT_RULE_SET, i);
+    assert.ok(o.items.length >= 1 && o.items.length <= 4);
+    assert.ok(o.items.every(it => it.price >= 1 && Number.isInteger(it.qty) && it.qty >= 1));
+    assert.ok(o.coupon >= 0 && o.coupon <= goodsTotal(o), `coupon ${o.coupon} vs goods ${goodsTotal(o)}`);
+    assert.ok(o.shipping >= 0 && Number.isInteger(o.days) && o.days >= 0);
+    assert.ok(o.returns.length >= 1 && o.returns.every(r => r.qty >= 1 && r.qty <= o.items[r.item].qty));
+    assert.equal(new Set(o.returns.map(r => r.item)).size, o.returns.length, "one return line per item");
+  }
+});
+
+test("the same seed gives the same orders and findings; another seed gives other orders", () => {
+  const a = runRandomCheck(DEFAULT_RULE_SET, newSteps, 200, 7);
+  const b = runRandomCheck(DEFAULT_RULE_SET, newSteps, 200, 7);
+  const c = runRandomCheck(DEFAULT_RULE_SET, newSteps, 200, 8);
+  assert.deepEqual(a.orders, b.orders);
+  assert.notDeepEqual(a.orders.map(o => o.items), c.orders.map(o => o.items));
+});
+
+test("the fixed program matches the rules on 2000 random orders: no false alarms beyond the examples", () => {
+  const r = runRandomCheck(DEFAULT_RULE_SET, fixedSteps, 2000, 1);
+  assert.equal(r.wrong, 0);
+  assert.deepEqual(byRule(r), { R1: 0, R2: 0, R3: 0, R4: 0, R5: 0 });
+});
+
+test("an exact half cent rounds up even when float noise lands it a hair below (found by the random check)", () => {
+  // $1.15 returned on day 15: 90% of 115 cents is 103.5 cents, which floats as 103.49999999999999.
+  const o = { items: [{ name: "Socks", price: 1.15, qty: 1 }], coupon: 0, shipping: 0, days: 15, returns: [{ item: 0, qty: 1 }] };
+  assert.equal(runSteps(o, standardSteps)[4], 1.04);
+  assert.equal(runSteps(o, fixedSteps)[4], 1.04);
+  assert.equal(Math.round(runSteps(o, standardSteps)[3] * 100) / 100, 1.03, "plain Math.round gets this wrong");
+});
+
+test("on random orders the AI's program fails R1, R2, R3 and R5 and never R4", () => {
+  const r = runRandomCheck(DEFAULT_RULE_SET, newSteps, 500, 1);
+  const hits = byRule(r);
+  assert.ok(hits.R1 > 0 && hits.R2 > 0 && hits.R3 > 0 && hits.R5 > 0, JSON.stringify(hits));
+  assert.equal(hits.R4, 0);
+  assert.ok(r.wrong > 0 && r.wrong <= r.n);
+  for (const s of r.issues) assert.ok(s.worst && Math.abs(s.worst.steps[s.n - 1].impact) > 0, `${s.rule} has a worst order`);
+});
+
+test("on random orders every catchable mutant is blamed on its own rule only, and M4 still cannot be told apart", () => {
+  for (const m of MUTANTS) {
+    const hits = byRule(runRandomCheck(DEFAULT_RULE_SET, m.steps, 500, 1));
+    const blamed = Object.keys(hits).filter(k => hits[k] > 0);
+    if (m.expect === "caught") assert.deepEqual(blamed, [m.rule], `${m.id}: ${JSON.stringify(hits)}`);
+    else assert.deepEqual(blamed, [], `${m.id} is an equivalent mutant: ${JSON.stringify(hits)}`);
+  }
+});

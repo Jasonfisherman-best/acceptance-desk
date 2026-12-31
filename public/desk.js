@@ -2,6 +2,8 @@
 // The check logic lives in app.js; this file only wires the page to it and to the backend.
 import { runAcceptance, render } from "./app.js";
 import { renderSelfCheck } from "./selfcheck.js";
+import { runRandomCheck, renderRandomCheck } from "./random-orders.js";
+import { newSteps } from "./refund-new.js";
 import { RULES, ruleTexts } from "./rules.js";
 import { DEFAULT_RULE_SET } from "./steps.js";
 import * as api from "./backend.js";
@@ -63,6 +65,7 @@ function onEdit() {
   $("rs-save").textContent = loaded ? "Save changes" : "Save rule set";
   // A result belongs to the rules it ran with, so an edit clears it.
   $("result").innerHTML = "";
+  $("random").innerHTML = "";
   $("report-actions").hidden = true;
   lastResult = null;
 }
@@ -107,6 +110,15 @@ $("run").addEventListener("click", () => {
   $("report-actions").hidden = false;
   $("save-report").disabled = !user;
   say("report-msg", user ? "" : "Sign in to keep this report.");
+});
+
+// ---- random orders ----
+$("rnd-run").addEventListener("click", () => {
+  const rs = readRuleSet();
+  if (problemWith(rs)) return;
+  const seed = Math.min(999999, Math.max(0, Math.floor(Number($("rnd-seed").value) || 0)));
+  $("rnd-seed").value = seed;
+  renderRandomCheck($("random"), runRandomCheck(rs, newSteps, 500, seed));
 });
 
 $("save-report").addEventListener("click", async () => {
@@ -165,7 +177,10 @@ async function refreshUser() {
   } else {
     saved = [];
     fillSavedList("");
-    fillEditor(DEFAULT_RULE_SET);
+    // Drop a saved rule set from the editor on sign-out. Otherwise leave the editor
+    // and its results alone: while the backend wakes up this runs seconds after the
+    // page opened, and must not wipe a check the manager already ran.
+    if (loaded) fillEditor(DEFAULT_RULE_SET);
     $("history").innerHTML = "<p><small>Sign in to see your saved reports.</small></p>";
   }
 }

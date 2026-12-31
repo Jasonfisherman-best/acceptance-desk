@@ -26,6 +26,7 @@ Live preview: https://preview-ub7h--acceptance-desk.amplify.app
 | `public/rules.js` | The five refund rules (text generated from the parameters) and example orders with the owner's expected refunds. |
 | `public/steps.js` | The refund worked out in five steps from a rule set, one step per rule. |
 | `public/refund-new.js` | The AI-written refund code under test. |
+| `public/random-orders.js` | The check beyond the examples: 500 random orders from a seed, judged by the five-step standard. |
 | `public/refund-fixed.js`, `public/selfcheck.js` | The desk's self-check: the fixed program (must pass) and six copies with one mistake each (must be caught). |
 | `tests/desk.test.mjs`, `.github/workflows/test.yml` | The desk's own tests, run with Node's built-in runner on every push. |
 | `public/backend.js` | Sign-in and data access through the Amplify backend client SDK. |
@@ -65,6 +66,27 @@ How the page reaches it:
 - Without a `config.js` (page opened from the repository, no deploy) the
   check still works; sign-in just says it is unavailable.
 
+## Beyond the example orders
+
+The example orders are the ones the owner thought of. The page can also make
+500 random orders from a seed (`public/random-orders.js`), work out each
+refund with the five-step standard, and compare: how many orders each step
+gets wrong, the money at stake, and the worst single order shown step by step.
+Half the orders land on the days where the rules change; the rest return part
+of an order or carry a coupon that does not split evenly. Every order is one
+the shop could produce (a coupon within the goods, returns within the order),
+and the same seed always gives the same orders, so a finding can be shown
+again. The standard is trusted as the judge because the first test shows it
+reproduces every refund the owner wrote down.
+
+This check paid for itself at once. The fixed program, clean on all 13
+examples, got 1 random order in 500 wrong by one cent: its exact refund was a
+half cent, floating-point noise put it a hair below, and plain rounding went
+down where the rule says up. The fixed program now allows for that noise and
+a test keeps the case ($1.15 returned on day 15). Random orders do not expose
+the no-cap mutant M4 either: with the other steps right, no valid order makes
+the cap act.
+
 ## Does the desk itself work?
 
 A checker is only worth trusting if it is tested too, so the page ends with a
@@ -78,8 +100,8 @@ self-check that runs the desk on known programs with the owner's own numbers:
   with the other steps right a refund never exceeds what was paid, so no
   example can tell that mutant from the fixed program.
 
-The same assertions, plus the AI program's known four issues and money at
-stake, are automated tests:
+The same assertions, the random-order check and the AI program's known four
+issues and money at stake are automated tests:
 
 ```powershell
 node --test tests/desk.test.mjs

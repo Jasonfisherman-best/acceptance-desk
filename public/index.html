@@ -100,6 +100,15 @@
     <span id="report-msg" class="msg"></span>
   </div>
 
+  <h2>Beyond the example orders</h2>
+  <p>The example orders are the ones the owner thought of. This makes 500 random orders, works out each refund from the rules above, and compares. Half of them land on the days where the rules change, and many return part of an order or carry a coupon that does not split evenly. The same seed always gives the same orders, so a finding can be shown again.</p>
+  <div class="row">
+    <label for="rnd-seed" style="margin:0">Seed</label>
+    <input id="rnd-seed" type="number" value="1" min="0" max="999999" step="1" style="flex:0 0 110px">
+    <button id="rnd-run" type="button">Check 500 random orders</button>
+  </div>
+  <div id="random"></div>
+
   <h2>Does the desk itself work?</h2>
   <p>A checker is only worth trusting if it is tested too. The desk is run on the new program with its four mistakes fixed, where it must report nothing, and on copies of that fixed program with one mistake put back each, where it must catch the mistake and name the right rule. This uses the owner's own numbers.</p>
   <div id="selfcheck"></div>
